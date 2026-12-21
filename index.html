@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>অর্ডার কনফার্ম করুন</title>
+  <style>
+    :root{--green:#0f9d58;--mint:#e9f7ef;--ink:#111827;--muted:#6b7280;--line:#d1d5db;--bg:#f6faf7}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:110px}
+    .wrap{max-width:540px;margin:0 auto;padding:16px}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;margin-bottom:12px}
+    h1{margin:6px 0 4px;text-align:center;font-size:26px}
+    .sub{margin:0 0 14px;text-align:center;color:var(--muted);font-size:14px}
+    .prod{display:flex;gap:12px;align-items:center}
+    .prod img{width:96px;height:96px;object-fit:cover;border:1px solid #e5e7eb;border-radius:12px;background:#eef6f0}
+    .colors,.pkg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+    .opt{border:1.5px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;background:#fff;text-align:left;font-size:14px}
+    .opt.active{border-color:var(--green);background:var(--mint);font-weight:700}
+    .qty-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+    .qty-ctrl{display:flex;align-items:center;gap:8px}
+    .qty-ctrl button{width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:18px;cursor:pointer}
+    label{display:block;font-weight:600;margin:10px 0 6px;font-size:14px}
+    input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+    .areas{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0;font-size:14px}
+    .areas label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500}
+    .areas input{width:auto;margin:0}
+    .sum{border-top:1px solid #e5e7eb;padding-top:10px;font-size:15px}
+    .sum div{display:flex;justify-content:space-between;margin:6px 0}
+    .total{font-weight:800;color:var(--green);font-size:18px}
+    .submit-btn{flex:1;width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:16px;font-weight:700;padding:14px;cursor:pointer}
+    .submit-btn:disabled{opacity:.65;cursor:not-allowed}
+    .receipt{display:none;border:2px solid var(--green);background:#fff;border-radius:16px;padding:18px}
+    .sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e7eb;padding:10px 14px;display:flex;justify-content:center;z-index:20}
+    .sticky-inner{width:100%;max-width:540px;display:flex;gap:8px;align-items:stretch}
+    .call-btn{flex:0 0 96px;display:flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;text-decoration:none;color:var(--ink)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>অর্ডার কনফার্ম করুন</h1>
+    <p class="sub">কালার, প্যাকেজ ও পরিমাণ সিলেক্ট করে নিচের ফর্মটি পূরণ করুন।</p>
+
+    <div class="card prod">
+      <img id="previewImg" src="pink.jpg" alt="Winter Hood Cap"
+           onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22><rect width=%22120%22 height=%22120%22 fill=%22%23e9f7ef%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%230f9d58%22 font-size=%2213%22>No Image</text></svg>';" />
+      <div>
+        <div style="font-weight:700;font-size:17px">প্রিমিয়াম উইন্টার ফার হুড ও মাস্ক ক্যাপ</div>
+        <div id="selectedColorLabel" style="color:var(--muted);font-size:13px;margin:4px 0">কালার: বেবি পিংক</div>
+        <div style="color:var(--green);font-weight:800;font-size:19px">৫৫০৳ <span style="color:#9ca3af;font-size:14px;text-decoration:line-through">৮৯০৳</span></div>
+      </div>
+    </div>
+
+    <form class="card" id="orderForm">
+      <div style="font-weight:700">কালার নির্বাচন করুন</div>
+      <div class="colors">
+        <button type="button" class="opt color-opt active" data-color="বেবি পিংক" data-img="pink.jpg">বেবি পিংক</button>
+        <button type="button" class="opt color-opt" data-color="অ্যাশ গ্রে" data-img="grey.jpg">অ্যাশ গ্রে</button>
+        <button type="button" class="opt color-opt" data-color="ব্ল্যাক" data-img="black.jpg">ব্ল্যাক</button>
+        <button type="button" class="opt color-opt" data-color="নেভি ব্লু" data-img="navy.jpg">নেভি ব্লু</button>
+      </div>
+
+      <div style="font-weight:700;margin-top:14px">প্যাকেজ নির্বাচন করুন</div>
+      <div class="pkg-grid">
+        <button type="button" class="opt pkg-opt active" data-key="1pc" data-price="550" data-free="0">১ পিস — ৫৫০৳</button>
+        <button type="button" class="opt pkg-opt" data-key="2pc" data-price="1000" data-free="1">২ পিস কম্বো — ১,০০০৳ (ফ্রি ডেলিভারি)</button>
+      </div>
+
+      <div class="qty-row">
+        <strong>পরিমাণ (Qty)</strong>
+        <div class="qty-ctrl">
+          <button type="button" id="minus">−</button>
+          <span id="qtyVal" style="min-width:24px;text-align:center;font-weight:700">১</span>
+          <button type="button" id="plus">+</button>
+        </div>
+      </div>
+
+      <label>আপনার নাম</label>
+      <input name="name" required placeholder="যেমন: নুসরাত জাহান" />
+      <label>মোবাইল নাম্বার</label>
+      <input name="phone" type="tel" required placeholder="017XXXXXXXX" />
+      <label>ডেলিভারি ঠিকানা</label>
+      <textarea name="address" rows="2" required placeholder="বাসা নং, রোড নং, থানা, জেলা"></textarea>
+
+      <div class="areas">
+        <label><input type="radio" name="area" value="inside" checked> ঢাকার ভেতরে (৬০৳)</label>
+        <label><input type="radio" name="area" value="outside"> ঢাকার বাইরে (১২০৳)</label>
+      </div>
+
+      <div class="sum">
+        <div><span>পণ্যের দাম:</span><span id="subText">৫৫০৳</span></div>
+        <div><span>ডেলিভারি চার্জ:</span><span id="feeText">৬০৳</span></div>
+        <div class="total"><span>সর্বমোট মূল্য:</span><span id="totalText">৬১০৳</span></div>
+      </div>
+
+      <button class="submit-btn" type="submit" id="submitBtn">অর্ডার কনফার্ম করুন (৬১০৳)</button>
+      <div id="errMsg" style="color:#b91c1c;font-size:13px;margin-top:8px"></div>
+    </form>
+
+    <div class="receipt" id="receipt">
+      <h3 style="margin:0 0 6px;color:var(--green)">অর্ডার কনফার্ম হয়েছে</h3>
+      <div id="receiptBody" style="font-size:14px;line-height:1.7"></div>
+      <button type="button" class="submit-btn" style="margin-top:12px" onclick="window.print()">রিসিট প্রিন্ট / PDF</button>
+    </div>
+  </div>
+
+  <div class="sticky">
+    <div class="sticky-inner">
+      <a class="call-btn" href="tel:01700000000">কল দিন</a>
+      <button type="button" class="submit-btn" onclick="document.getElementById('orderForm').requestSubmit()">এখনই অর্ডার করুন</button>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL";
+    const bn = n => Number(n).toLocaleString("bn-BD") + "৳";
+    let color = "বেবি পিংক", pkgKey = "1pc", unitPrice = 550, isFreeShip = false, qty = 1;
+    const form = document.getElementById("orderForm");
+    const submitBtn = document.getElementById("submitBtn");
+
+    document.querySelectorAll(".color-opt").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".color-opt").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      color = b.dataset.color;
+      document.getElementById("previewImg").src = b.dataset.img;
+      document.getElementById("selectedColorLabel").textContent = "কালার: " + color;
+    }));
+
+    document.querySelectorAll(".pkg-opt").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".pkg-opt").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      pkgKey = b.dataset.key;
+      unitPrice = Number(b.dataset.price);
+      isFreeShip = b.dataset.free === "1";
+      calc();
+    }));
+
+    document.getElementById("minus").onclick = () => { if (qty > 1) { qty--; calc(); } };
+    document.getElementById("plus").onclick = () => { if (qty < 20) { qty++; calc(); } };
+    form.querySelectorAll('input[name="area"]').forEach(r => r.addEventListener("change", calc));
+
+    function calc() {
+      const area = form.querySelector('input[name="area"]:checked').value;
+      const fee = isFreeShip ? 0 : (area === "outside" ? 120 : 60);
+      const sub = unitPrice * qty;
+      const total = sub + fee;
+      document.getElementById("qtyVal").textContent = qty.toLocaleString("bn-BD");
+      document.getElementById("subText").textContent = bn(sub);
+      document.getElementById("feeText").textContent = fee === 0 ? "ফ্রি" : bn(fee);
+      document.getElementById("totalText").textContent = bn(total);
+      submitBtn.textContent = `অর্ডার কনফার্ম করুন (${bn(total)})`;
+      return { area, fee, sub, total };
+    }
+    calc();
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      document.getElementById("errMsg").textContent = "";
+      const phone = form.phone.value.replace(/\D/g, "");
+      if (!/^01[3-9]\d{8}$/.test(phone)) {
+        document.getElementById("errMsg").textContent = "সঠিক ১১ ডিজিটের মোবাইল নাম্বার দিন।";
+        return;
+      }
+      const { area } = calc();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "অর্ডার প্রসেস হচ্ছে...";
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            packageKey: pkgKey,
+            color: color,
+            qty: qty,
+            area: area,
+            name: form.name.value.trim(),
+            phone: phone,
+            address: form.address.value.trim()
+          })
+        });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || "সাবমিট ব্যর্থ হয়েছে");
+        form.style.display = "none";
+        document.getElementById("receiptBody").innerHTML =
+          `<strong>Order ID:</strong> ${out.orderId}<br><strong>কালার:</strong> ${out.color}<br><strong>প্যাকেজ:</strong> ${out.packageLabel} × ${out.qty.toLocaleString("bn-BD")}<br><strong>মোট পরিশোধযোগ্য:</strong> ${bn(out.total)}`;
+        document.getElementById("receipt").style.display = "block";
+      } catch (err) {
+        document.getElementById("errMsg").textContent = err.message || "সাবমিট ব্যর্থ হয়েছে";
+      } finally {
+        submitBtn.disabled = false;
+        calc();
+      }
+    });
+  </script>
+</body>
+</html>
